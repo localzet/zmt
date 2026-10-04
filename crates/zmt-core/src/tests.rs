@@ -1,0 +1,40 @@
+#[cfg(test)]
+mod tests {
+    use super::super::*;
+
+    #[test]
+    fn handshake_and_packet_roundtrip() {
+        // generate identity keys
+        let a = IdentityKeypair::generate();
+        let b = IdentityKeypair::generate();
+
+        // ephemeral
+        let a_eph = EphemeralKeypair::generate();
+        let b_eph = EphemeralKeypair::generate();
+        let a_eph_pub = a_eph.public;
+        let b_eph_pub = b_eph.public;
+
+        // initiator signs
+        let init = HandshakeInit::sign(&a, &a_eph_pub);
+        assert!(init.verify().is_ok());
+
+        let resp = HandshakeResp::sign(&b, &b_eph_pub, &a_eph_pub);
+        assert!(resp.verify(&a_eph_pub).is_ok());
+
+        // derive epoch keys
+        let b_pk = b.public().to_bytes();
+        let a_pk = a.public().to_bytes();
+        let ek_a = initiator_handshake(&a, a_eph, &b_pk, &b_eph_pub).unwrap();
+        let ek_b = responder_handshake(&b, b_eph, &a_pk, &a_eph_pub).unwrap();
+
+        // tx/rx should be symmetric
+        assert_eq!(ek_a.tx_key, ek_b.rx_key);
+        assert_eq!(ek_a.rx_key, ek_b.tx_key);
+
+        // packet encrypt/decrypt
+        let packet = Packet { version: 1, epoch: 1, msg_id: 42, flags: 0x01, payload: b"hello zmt".to_vec() };
+        let wire = packet.encrypt(&ek_a.tx_key).unwrap();
+        let recv = Packet::decrypt(&wire, &ek_b.rx_key).unwrap();
+        assert_eq!(recv.payload, b"hello zmt".to_vec());
+    }
+}

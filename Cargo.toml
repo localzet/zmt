@@ -1,0 +1,10 @@
+[workspace]
+members = [
+    "crates/zmt-core",
+    "crates/zmtd",
+    "crates/zmt-cli",
+    "crates/zmt-relay",
+]
+
+[profile.release]
+opt-level = 3

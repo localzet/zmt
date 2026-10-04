@@ -1,0 +1,10 @@
+[Unit]
+Description=ZMT Daemon
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/zmtd
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

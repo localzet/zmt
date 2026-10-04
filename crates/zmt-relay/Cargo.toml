@@ -1,0 +1,17 @@
+[package]
+name = "zmt-relay"
+version = "0.1.0"
+edition = "2021"
+authors = ["ZMT Project"]
+
+[dependencies]
+anyhow = "1.0"
+sha2 = "0.10"
+ed25519-dalek = { version = "1.0.1", default-features = false, features = ["std"] }
+curve25519-dalek = { version = "3.2.0", features = ["u64_backend"] }
+hex = "0.4"
+rand = "0.8"
+
+[dev-dependencies]
+tempfile = "3.6"
+

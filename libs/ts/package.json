@@ -1,0 +1,13 @@
+{
+  "name": "@localzet/zmt",
+  "version": "0.1.0",
+  "description": "Reference TypeScript library for ZMT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "echo \"no tests\""
+  },
+  "author": "Ivan Zorin <creator@localzet.com>",
+  "license": "AGPL-3.0"
+}

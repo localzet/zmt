@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.0"]
+build-backend = "maturin"
+
+[project]
+name = "zmt-py"
+version = "0.1.0"
+description = "Python bindings for ZMT (reference)"
+authors = ["Ivan Zorin <creator@localzet.com>"]
+
+[tool.maturin]
+bindings = "pyo3"
+
+[tool.maturin.metadata]
+python_requires = ">=3.8"
