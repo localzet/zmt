@@ -47,8 +47,8 @@ impl HandshakeInit {
         if self.protocol_version != PROTOCOL_VERSION {
             anyhow::bail!("Unsupported handshake protocol version");
         }
-        let pk = ed25519_dalek::PublicKey::from_bytes(&self.initiator_pubkey)?;
-        let sig = Signature::from_bytes(&self.signature)?;
+        let pk = ed25519_dalek::VerifyingKey::from_bytes(&self.initiator_pubkey)?;
+        let sig = Signature::from_bytes(&self.signature);
         let mut buf = Vec::new();
         buf.extend_from_slice(&self.initiator_ephkey);
         buf.extend_from_slice(&self.protocol_version.to_be_bytes());
@@ -80,8 +80,8 @@ impl HandshakeResp {
     }
 
     pub fn verify(&self, eph_i: &[u8; 32]) -> anyhow::Result<()> {
-        let pk = ed25519_dalek::PublicKey::from_bytes(&self.responder_pubkey)?;
-        let sig = Signature::from_bytes(&self.signature)?;
+        let pk = ed25519_dalek::VerifyingKey::from_bytes(&self.responder_pubkey)?;
+        let sig = Signature::from_bytes(&self.signature);
         let mut buf = Vec::new();
         buf.extend_from_slice(&self.responder_ephkey);
         buf.extend_from_slice(eph_i);

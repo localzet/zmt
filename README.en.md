@@ -17,3 +17,5 @@ The handshake checks the signature against the key supplied by the peer; applica
 CI tests Rust; Clippy warnings remain visible. Docker publishing is manual with an explicit publish input and commit-tagged output, preceded by tests. No image is published by a main-branch push. Python/TypeScript directories are unfinished binding sketches, not usable SDKs; npm publishing was removed until implementation and tests exist.
 
 [Primary Russian documentation](README.md) · [Design and next work](docs/DESIGN.ru.md) · [AGPL-3.0](LICENSE).
+
+Crypto dependencies now use `ed25519-dalek 2.2` and `ring 0.17.14`; unused direct legacy curve25519 dependency was removed. Ed25519 verification is strict. Identity serialization remains seed + public key (64 bytes), with consistency validation. Breaking Rust API: `IdentityKeypair.keypair` is a `SigningKey`; `public()` returns `VerifyingKey`.

@@ -2,7 +2,7 @@ use std::net::UdpSocket;
 use std::thread;
 use std::time::Duration;
 use std::sync::mpsc::channel;
-use ed25519_dalek::{Keypair, Signature, Signer, PublicKey, SecretKey};
+use ed25519_dalek::{SigningKey, Signature, Signer};
 use sha2::Digest;
 
 fn build_register_req(pk: &[u8;32]) -> Vec<u8> {
@@ -51,14 +51,10 @@ fn test_registration_and_relay() {
     // deterministic test keys
     let seed_a = [1u8;32];
     let seed_b = [2u8;32];
-    let sk_a = SecretKey::from_bytes(&seed_a).unwrap();
-    let pk_a = PublicKey::from(&sk_a);
-    let kp_a = Keypair { secret: sk_a, public: pk_a };
-    let sk_b = SecretKey::from_bytes(&seed_b).unwrap();
-    let pk_b = PublicKey::from(&sk_b);
-    let kp_b = Keypair { secret: sk_b, public: pk_b };
-    let pk_a = kp_a.public.to_bytes();
-    let pk_b = kp_b.public.to_bytes();
+    let kp_a = SigningKey::from_bytes(&seed_a);
+    let kp_b = SigningKey::from_bytes(&seed_b);
+    let pk_a = kp_a.verifying_key().to_bytes();
+    let pk_b = kp_b.verifying_key().to_bytes();
 
     // A -> register req
     let req = build_register_req(&pk_a);

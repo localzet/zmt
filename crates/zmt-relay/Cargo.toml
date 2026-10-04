@@ -7,8 +7,7 @@ authors = ["ZMT Project"]
 [dependencies]
 anyhow = "1.0"
 sha2 = "0.10"
-ed25519-dalek = { version = "1.0.1", default-features = false, features = ["std"] }
-curve25519-dalek = { version = "3.2.0", features = ["u64_backend"] }
+ed25519-dalek = { version = "2.2", default-features = false, features = ["std"] }
 hex = "0.4"
 rand = "0.8"
 

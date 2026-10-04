@@ -75,4 +75,19 @@ mod tests {
         assert!(!ReceiverState::new(0).accept(1));
     }
 
+    #[test]
+    fn validates_identity_serialization_and_key_consistency() {
+        let identity = IdentityKeypair::generate();
+        let bytes = identity.to_bytes();
+        let restored = IdentityKeypair::from_bytes(&bytes).unwrap();
+        assert_eq!(identity.public(), restored.public());
+        let signature = identity.sign(b"identity-test");
+        assert!(IdentityKeypair::verify(&restored.public(), b"identity-test", &signature).is_ok());
+        assert!(IdentityKeypair::verify(&restored.public(), b"modified", &signature).is_err());
+        assert!(IdentityKeypair::from_bytes(&bytes[..32]).is_err());
+        let mut inconsistent = bytes;
+        inconsistent[32..].copy_from_slice(&IdentityKeypair::generate().public().to_bytes());
+        assert!(IdentityKeypair::from_bytes(&inconsistent).is_err());
+    }
+
 }

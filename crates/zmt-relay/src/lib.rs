@@ -3,8 +3,7 @@ use std::collections::HashMap;
 use std::time::{Instant, Duration};
 use anyhow::Result;
 use sha2::{Digest, Sha256};
-use ed25519_dalek::PublicKey;
-use ed25519_dalek::Verifier;
+use ed25519_dalek::VerifyingKey;
 use std::sync::mpsc::Receiver;
 
 const MAGIC: [u8;2] = [0x5A, 0x52]; // "ZR"
@@ -54,12 +53,12 @@ pub fn run_relay(bind: &str, stop_rx: Option<&Receiver<()>>) -> Result<()> {
                     TYPE_REGISTER_CONFIRM => {
                         if len < 3 + 32 + 64 { continue; }
                         let mut pk = [0u8;32]; pk.copy_from_slice(&buf[3..35]);
-                        let sig = ed25519_dalek::Signature::from_bytes(&buf[35..99]).unwrap_or_else(|_| { ed25519_dalek::Signature::from_bytes(&[0u8;64]).unwrap() });
+                        let Ok(sig) = ed25519_dalek::Signature::try_from(&buf[35..99]) else { continue; };
                         if let Some(nonce) = challenges.get(&src) {
                             // verify signature = sign(nonce || pk)
                             let mut m = Vec::new(); m.extend_from_slice(&nonce.to_be_bytes()); m.extend_from_slice(&pk);
-                            if let Ok(pubk) = PublicKey::from_bytes(&pk) {
-                                if pubk.verify(&m, &sig).is_ok() {
+                            if let Ok(pubk) = VerifyingKey::from_bytes(&pk) {
+                                if pubk.verify_strict(&m, &sig).is_ok() {
                                     peers.insert(pk, PeerInfo { addr: src, last_seen: Instant::now() });
                                     println!("registered {} at {}", hex::encode(pk), src);
                                 } else {
@@ -82,9 +81,9 @@ pub fn run_relay(bind: &str, stop_rx: Option<&Receiver<()>>) -> Result<()> {
                         // verify signature over ("relay_send" || sha256(packet) || target)
                         let mut h = Sha256::new(); h.update(packet); let hash = h.finalize();
                         let mut m = Vec::new(); m.extend_from_slice(b"relay_send"); m.extend_from_slice(&hash); m.extend_from_slice(&target);
-                        if let Ok(pubk) = PublicKey::from_bytes(sender_pk) {
-                            let sig = ed25519_dalek::Signature::from_bytes(sig).unwrap_or_else(|_| ed25519_dalek::Signature::from_bytes(&[0u8;64]).unwrap());
-                            if pubk.verify(&m, &sig).is_ok() {
+                        if let Ok(pubk) = VerifyingKey::from_bytes(sender_pk) {
+                            let Ok(sig) = ed25519_dalek::Signature::try_from(sig) else { continue; };
+                            if pubk.verify_strict(&m, &sig).is_ok() {
                                 if let Some(peer) = peers.get(&target) {
                                     socket.send_to(packet, peer.addr)?;
                                     println!("relayed {} bytes from {} to {}", packet.len(), src, peer.addr);
