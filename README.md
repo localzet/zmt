@@ -1,33 +1,39 @@
 # ZMT — Zero-trust Message Transport
 
-Reference implementation in Rust. This repo contains:
+Исследовательский прототип транспорта сообщений на Rust. Идея — отделить идентичность и криптографическую сессию от доставки пакетов, чтобы изучить прямую связь и relay fallback. Сейчас это стенд для проверки протокольных решений, а не готовая замена QUIC или production SDK.
 
-- `crates/zmt-core` — core library implementing handshake, KDF, AEAD, packet format, replay and basic reliability.
-- `crates/zmtd` — user-space daemon (server) demo.
-- `crates/zmt-cli` — simple client demo.
-- `crates/zmt-relay` — experimental TURN-like relay for NAT fallback and peer-to-peer reachability.
+## Состав
 
-Quick start:
+- `crates/zmt-core`: handshake, KDF, AEAD, формат пакета, окно повторов и базовые подтверждения/повторная отправка.
+- `crates/zmtd`: демонстрационный сервер и локальный HTTP status API.
+- `crates/zmt-cli`: демонстрационный клиент и чтение status API.
+- `crates/zmt-relay`: экспериментальная UDP-пересылка.
+- `libs/python`, `libs/ts`: незавершённые эскизы bindings, не выпущенные SDK.
 
-1. Build: `cargo build --workspace`
-2. Run server: `cargo run -p zmtd`
-3. Run client: `cargo run -p zmt-cli -- 127.0.0.1:4242`
+## Проверка и запуск
 
-Admin API:
-- `zmtd` exposes a simple admin HTTP endpoint (JSON status) on `127.0.0.1:9010` by default. Configure via `ZMTD_ADMIN` env var (`ZMTD_ADMIN=0.0.0.0:9010`).
-- Example: `curl http://127.0.0.1:9010/status`
+Проверено на Rust 1.98.1. Для Linux-сборки CLI нужны OpenSSL development headers и pkg-config (например, `libssl-dev` и `pkg-config` в Debian/Ubuntu).
 
-Install scripts:
-- `scripts/install.sh` (Linux), `scripts/install.ps1` (Windows) — build & copy binaries into system path.
+```bash
+cargo test --workspace --locked
+cargo build --workspace --locked
+cargo run -p zmtd
+cargo run -p zmt-cli -- 127.0.0.1:4242
+curl http://127.0.0.1:9010/status
+```
 
-CI / Publishing:
-- Docker build + GHCR publish workflow: `.github/workflows/ghcr.yml` (push to `main` publishes `ghcr.io/<owner>/zmt/zmtd:latest`).
-- NPM publish workflow for TS: `.github/workflows/npm-publish.yml` (publishes on GitHub Release; uses `NPM_TOKEN`).
+Status API по умолчанию слушает `127.0.0.1:9010`. Авторизации в нём нет; не переносите `ZMTD_ADMIN` на публичный интерфейс. Relay-режимы описаны в исходном CLI; их не следует считать решённой системой NAT traversal.
 
-See `libs/` for Python/TS reference skeletons and `docs/BINDINGS.md` for binding recommendations.
+## Исправления и ограничения
 
-CLI relay options
+Некорректный X25519-ключ теперь возвращает ошибку вместо panic; неподдерживаемая версия handshake отклоняется. Replay window отклоняет старые номера сообщений после вытеснения из списка, дубликаты и нулевые идентификаторы. Тесты проверяют обмен, повреждение шифротекста, неверный ключ, версию протокола и replay.
 
-- `cargo run -p zmt-cli -- <server:port>` — normal direct mode
-- `cargo run -p zmt-cli -- <server:port> --relay <relay:port>` — register with relay
-- `cargo run -p zmt-cli -- <server:port> --relay <relay:port> --relay-target <hexpk>` — send encrypted packet via relay to given hex-encoded target public key
+**Изменение API:** `x25519_shared` возвращает `Result<[u8; 32]>`; вызывающий код должен обработать ошибку.
+
+Подпись handshake пока сверяется с ключом, присланным самим участником. Привязки этого ключа к доверенной идентичности нет. Сохраняются вопросы uniqueness nonce/counter, рестарта сессии, rekey, ресурсных лимитов relay и хранения identity keys. Подробный план и границы модели: [DESIGN.ru.md](docs/DESIGN.ru.md).
+
+## CI и публикация
+
+CI проверяет workspace и выводит предупреждения Clippy: технический долг ещё есть. Docker workflow запускается вручную, сначала выполняет тесты и публикует только при явном `publish=true`, с тегом коммита. Push в `main` не публикует образ. Автоматическая публикация npm-эскиза отключена: сначала необходимы работающий API, lock-файл и тесты.
+
+[English](README.en.md). Лицензия: [AGPL-3.0](LICENSE).

@@ -44,6 +44,9 @@ impl HandshakeInit {
     }
 
     pub fn verify(&self) -> anyhow::Result<()> {
+        if self.protocol_version != PROTOCOL_VERSION {
+            anyhow::bail!("Unsupported handshake protocol version");
+        }
         let pk = ed25519_dalek::PublicKey::from_bytes(&self.initiator_pubkey)?;
         let sig = Signature::from_bytes(&self.signature)?;
         let mut buf = Vec::new();
@@ -88,13 +91,13 @@ impl HandshakeResp {
 
 pub fn initiator_handshake(initiator: &IdentityKeypair, initiator_eph: EphemeralKeypair, responder_pubkey: &[u8;32], resp_eph: &[u8;32]) -> anyhow::Result<EpochKeys> {
     // compute shared (consumes initiator_eph)
-    let shared = x25519_shared(initiator_eph.secret, resp_eph);
+    let shared = x25519_shared(initiator_eph.secret, resp_eph)?;
     let epoch = EpochKeys::from_shared(&shared, &initiator.public().to_bytes(), responder_pubkey)?;
     Ok(epoch)
 }
 
 pub fn responder_handshake(responder: &IdentityKeypair, responder_eph: EphemeralKeypair, initiator_pubkey: &[u8;32], init_eph: &[u8;32]) -> anyhow::Result<EpochKeys> {
-    let shared = x25519_shared(responder_eph.secret, init_eph);
+    let shared = x25519_shared(responder_eph.secret, init_eph)?;
     let epoch = EpochKeys::from_shared(&shared, initiator_pubkey, &responder.public().to_bytes())?;
     // swap tx/rx roles for responder so its tx_key == initiator's rx_key
     Ok(EpochKeys { tx_key: epoch.rx_key, rx_key: epoch.tx_key })

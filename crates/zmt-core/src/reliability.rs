@@ -75,7 +75,9 @@ impl ReceiverState {
     }
 
     pub fn accept(&mut self, msg_id: u64) -> bool {
-        if msg_id <= self.highest && self.received.contains(&msg_id) {
+        if self.window_bits == 0 || msg_id == 0 ||
+            msg_id <= self.highest.saturating_sub(self.window_bits as u64) ||
+            self.received.contains(&msg_id) {
             // duplicate
             return false;
         }
@@ -83,6 +85,8 @@ impl ReceiverState {
         if msg_id > self.highest {
             self.highest = msg_id;
         }
+        let lower_bound = self.highest.saturating_sub(self.window_bits as u64);
+        self.received.retain(|id| *id > lower_bound);
         self.received.push_back(msg_id);
         while self.received.len() > self.window_bits { self.received.pop_front(); }
         true

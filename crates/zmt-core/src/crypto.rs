@@ -64,20 +64,13 @@ impl EphemeralKeypair {
     }
 }
 
-pub fn x25519_shared(our_secret: EphemeralPrivateKey, their_public: &[u8; 32]) -> [u8; 32] {
-    // consume our_secret and compute shared via ring::agreement
+pub fn x25519_shared(our_secret: EphemeralPrivateKey, their_public: &[u8; 32]) -> Result<[u8; 32]> {
     let peer_pub = UnparsedPublicKey::new(&X25519, their_public.as_ref());
-    let mut out = [0u8; 32];
-    ring::agreement::agree_ephemeral(
-        our_secret,
-        &peer_pub,
-        (),
-        |shared| {
-            out.copy_from_slice(shared);
-            Ok(())
-        },
-    ).expect("agree failed");
-    out
+    ring::agreement::agree_ephemeral(our_secret, &peer_pub, (), |shared| {
+        let mut output = [0u8; 32];
+        output.copy_from_slice(shared);
+        Ok(output)
+    }).map_err(|_| anyhow::anyhow!("Invalid X25519 peer public key"))
 }
 
 pub struct EpochKeys {

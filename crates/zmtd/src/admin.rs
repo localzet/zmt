@@ -52,7 +52,7 @@ pub fn start_admin(bind: &str, stats: Arc<Stats>) {
                     messages_sent: stats.messages_sent.load(std::sync::atomic::Ordering::Relaxed),
                 };
                 let body = serde_json::to_string(&view).unwrap_or_else(|_| "{}".to_string());
-                let response = Response::from_string(body).with_header("Content-Type: application/json".parse().unwrap());
+                let response = Response::from_string(body).with_header("Content-Type: application/json".parse::<tiny_http::Header>().unwrap());
                 let _ = request.respond(response);
             } else {
                 let _ = request.respond(Response::from_string("Not Found").with_status_code(404));

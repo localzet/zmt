@@ -37,4 +37,42 @@ mod tests {
         let recv = Packet::decrypt(&wire, &ek_b.rx_key).unwrap();
         assert_eq!(recv.payload, b"hello zmt".to_vec());
     }
+    #[test]
+    fn rejects_invalid_peer_key_without_panicking() {
+        let ephemeral = EphemeralKeypair::generate();
+        assert!(x25519_shared(ephemeral.secret, &[0u8; 32]).is_err());
+    }
+
+    #[test]
+    fn rejects_unsupported_handshake_version() {
+        let identity = IdentityKeypair::generate();
+        let ephemeral = EphemeralKeypair::generate();
+        let mut init = HandshakeInit::sign(&identity, &ephemeral.public);
+        init.protocol_version = 0;
+        assert!(init.verify().is_err());
+    }
+
+    #[test]
+    fn rejects_modified_ciphertext_and_wrong_key() {
+        let packet = Packet { version: 1, epoch: 1, msg_id: 2, flags: 0, payload: b"message".to_vec() };
+        let mut wire = packet.encrypt(&[1u8; 32]).unwrap();
+        assert!(Packet::decrypt(&wire, &[2u8; 32]).is_err());
+        let last = wire.len() - 1;
+        wire[last] ^= 1;
+        assert!(Packet::decrypt(&wire, &[1u8; 32]).is_err());
+    }
+
+    #[test]
+    fn rejects_replays_after_history_eviction() {
+        let mut receiver = ReceiverState::new(3);
+        for id in [1, 2, 3, 5] {
+            assert!(receiver.accept(id));
+        }
+        assert!(!receiver.accept(1));
+        assert!(!receiver.accept(5));
+        assert!(receiver.accept(4));
+        assert!(!receiver.accept(4));
+        assert!(!ReceiverState::new(0).accept(1));
+    }
+
 }
