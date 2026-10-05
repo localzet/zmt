@@ -39,3 +39,7 @@ CI проверяет workspace и выводит предупреждения C
 [English](README.en.md). Лицензия: [AGPL-3.0](LICENSE).
 
 Криптографические зависимости обновлены до `ed25519-dalek 2.2` и `ring 0.17.14`; неиспользуемая прямая зависимость от старого `curve25519-dalek` удалена. Ed25519-подписи проверяются через strict verification. Формат identity key остаётся 64 байта (secret seed + public key); несогласованные части ключа отклоняются. Публичное поле `IdentityKeypair.keypair` теперь имеет тип `SigningKey`, а `public()` возвращает `VerifyingKey` — это изменение Rust API, которое нужно учитывать внешним потребителям.
+
+## Авторство
+
+Сопровождающий собственных изменений: **Ivan Zorin (localzet)** — <creator@localzet.com> · https://www.localzet.com. Copyright © 2026 Localzet Group. Исходное авторство и лицензии сторонних компонентов сохраняются. См. [AUTHORS](.github/AUTHORS.md).

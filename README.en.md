@@ -19,3 +19,7 @@ CI tests Rust; Clippy warnings remain visible. Docker publishing is manual with 
 [Primary Russian documentation](README.md) · [Design and next work](docs/DESIGN.ru.md) · [AGPL-3.0](LICENSE).
 
 Crypto dependencies now use `ed25519-dalek 2.2` and `ring 0.17.14`; unused direct legacy curve25519 dependency was removed. Ed25519 verification is strict. Identity serialization remains seed + public key (64 bytes), with consistency validation. Breaking Rust API: `IdentityKeypair.keypair` is a `SigningKey`; `public()` returns `VerifyingKey`.
+
+## Авторство
+
+Сопровождающий собственных изменений: **Ivan Zorin (localzet)** — <creator@localzet.com> · https://www.localzet.com. Copyright © 2026 Localzet Group. Исходное авторство и лицензии сторонних компонентов сохраняются. См. [AUTHORS](.github/AUTHORS.md).
