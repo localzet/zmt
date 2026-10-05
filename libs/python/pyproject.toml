@@ -6,8 +6,7 @@ build-backend = "maturin"
 name = "zmt-py"
 version = "0.1.0"
 description = "Python bindings for ZMT (reference)"
-authors = ["Ivan Zorin <creator@localzet.com>"]
-
+authors = [{name = "Ivan Zorin", email = "creator@localzet.com"}]
 [tool.maturin]
 bindings = "pyo3"
 
