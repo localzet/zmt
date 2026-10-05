@@ -2,8 +2,7 @@
 name = "zmt-relay"
 version = "0.1.0"
 edition = "2021"
-authors = ["ZMT Project"]
-
+authors = ["ZMT Project", "Ivan Zorin <creator@localzet.com>"]
 [dependencies]
 anyhow = "1.0"
 sha2 = "0.10"
