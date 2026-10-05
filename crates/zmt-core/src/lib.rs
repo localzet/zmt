@@ -3,14 +3,14 @@
 pub mod crypto;
 pub mod handshake;
 pub mod packet;
-pub mod reliability;
 pub mod relay;
+pub mod reliability;
 
 pub use crypto::*;
 pub use handshake::*;
 pub use packet::*;
-pub use reliability::*;
 pub use relay::*;
+pub use reliability::*;
 
 #[cfg(test)]
 mod tests;

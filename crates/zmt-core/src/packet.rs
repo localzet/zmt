@@ -1,8 +1,8 @@
+use anyhow::Result;
+use bytes::{BufMut, BytesMut};
 use chacha20poly1305::aead::{Aead, KeyInit};
 use chacha20poly1305::ChaCha20Poly1305;
-use sha2::{Sha256, Digest};
-use bytes::{BufMut, BytesMut};
-use anyhow::Result;
+use sha2::{Digest, Sha256};
 
 pub const MAGIC: [u8; 2] = [0x5A, 0x4D]; // "ZM"
 
@@ -33,10 +33,15 @@ impl Packet {
         ad.extend_from_slice(&self.msg_id.to_be_bytes());
         ad.extend_from_slice(&self.flags.to_be_bytes());
 
-        let ciphertext = aead.encrypt(nonce, chacha20poly1305::aead::Payload {
-            msg: &self.payload,
-            aad: &ad,
-        }).map_err(|e| anyhow::anyhow!(e))?;
+        let ciphertext = aead
+            .encrypt(
+                nonce,
+                chacha20poly1305::aead::Payload {
+                    msg: &self.payload,
+                    aad: &ad,
+                },
+            )
+            .map_err(|e| anyhow::anyhow!(e))?;
 
         let mut out = BytesMut::new();
         out.put_slice(&MAGIC);
@@ -76,8 +81,22 @@ impl Packet {
         ad.extend_from_slice(&msg_id.to_be_bytes());
         ad.extend_from_slice(&flags.to_be_bytes());
 
-        let payload = aead.decrypt(nonce, chacha20poly1305::aead::Payload { msg: ciphertext, aad: &ad }).map_err(|e| anyhow::anyhow!(e))?;
+        let payload = aead
+            .decrypt(
+                nonce,
+                chacha20poly1305::aead::Payload {
+                    msg: ciphertext,
+                    aad: &ad,
+                },
+            )
+            .map_err(|e| anyhow::anyhow!(e))?;
 
-        Ok(Self { version, epoch, msg_id, flags, payload })
+        Ok(Self {
+            version,
+            epoch,
+            msg_id,
+            flags,
+            payload,
+        })
     }
 }

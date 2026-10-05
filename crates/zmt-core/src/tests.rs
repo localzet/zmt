@@ -34,7 +34,13 @@ mod tests {
         assert_eq!(ek_a.rx_key, ek_b.tx_key);
 
         // packet encrypt/decrypt
-        let packet = Packet { version: 1, epoch: 1, msg_id: 42, flags: 0x01, payload: b"hello zmt".to_vec() };
+        let packet = Packet {
+            version: 1,
+            epoch: 1,
+            msg_id: 42,
+            flags: 0x01,
+            payload: b"hello zmt".to_vec(),
+        };
         let wire = packet.encrypt(&ek_a.tx_key).unwrap();
         let recv = Packet::decrypt(&wire, &ek_b.rx_key).unwrap();
         assert_eq!(recv.payload, b"hello zmt".to_vec());
@@ -56,7 +62,13 @@ mod tests {
 
     #[test]
     fn rejects_modified_ciphertext_and_wrong_key() {
-        let packet = Packet { version: 1, epoch: 1, msg_id: 2, flags: 0, payload: b"message".to_vec() };
+        let packet = Packet {
+            version: 1,
+            epoch: 1,
+            msg_id: 2,
+            flags: 0,
+            payload: b"message".to_vec(),
+        };
         let mut wire = packet.encrypt(&[1u8; 32]).unwrap();
         assert!(Packet::decrypt(&wire, &[2u8; 32]).is_err());
         let last = wire.len() - 1;
@@ -91,5 +103,4 @@ mod tests {
         inconsistent[32..].copy_from_slice(&IdentityKeypair::generate().public().to_bytes());
         assert!(IdentityKeypair::from_bytes(&inconsistent).is_err());
     }
-
 }

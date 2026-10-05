@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Ivan Zorin <creator@localzet.com> (Localzet contributions)
 // SPDX-License-Identifier: AGPL-3.0
-use chacha20poly1305::ChaCha20Poly1305;
 use chacha20poly1305::aead::KeyInit;
-use ed25519_dalek::{SigningKey, VerifyingKey, Signature, Signer};
+use chacha20poly1305::ChaCha20Poly1305;
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use hkdf::Hkdf;
 use rand::rngs::OsRng;
 use rand::RngCore;
-use sha2::Sha256;
 use ring::agreement::{EphemeralPrivateKey, UnparsedPublicKey, X25519};
 use ring::rand::SystemRandom;
+use sha2::Sha256;
 
 use anyhow::Result;
 
@@ -27,7 +27,9 @@ impl IdentityKeypair {
     }
 
     pub fn from_bytes(b: &[u8]) -> Result<Self> {
-        let bytes: &[u8; 64] = b.try_into().map_err(|_| anyhow::anyhow!("identity key must be 64 bytes"))?;
+        let bytes: &[u8; 64] = b
+            .try_into()
+            .map_err(|_| anyhow::anyhow!("identity key must be 64 bytes"))?;
         let kp = SigningKey::from_keypair_bytes(bytes)?;
         Ok(Self { keypair: kp })
     }
@@ -61,7 +63,10 @@ impl EphemeralKeypair {
         let pubkey = secret.compute_public_key().expect("compute pub");
         let mut pubbytes = [0u8; 32];
         pubbytes.copy_from_slice(pubkey.as_ref());
-        EphemeralKeypair { secret, public: pubbytes }
+        EphemeralKeypair {
+            secret,
+            public: pubbytes,
+        }
     }
 }
 
@@ -71,7 +76,8 @@ pub fn x25519_shared(our_secret: EphemeralPrivateKey, their_public: &[u8; 32]) -
         let mut output = [0u8; 32];
         output.copy_from_slice(shared);
         output
-    }).map_err(|_| anyhow::anyhow!("Invalid X25519 peer public key"))
+    })
+    .map_err(|_| anyhow::anyhow!("Invalid X25519 peer public key"))
 }
 
 pub struct EpochKeys {
@@ -80,7 +86,7 @@ pub struct EpochKeys {
 }
 
 impl EpochKeys {
-pub fn from_shared(shared: &[u8], initiator_pk: &[u8], responder_pk: &[u8]) -> Result<Self> {
+    pub fn from_shared(shared: &[u8], initiator_pk: &[u8], responder_pk: &[u8]) -> Result<Self> {
         use sha2::Digest;
         let salt = Sha256::digest([initiator_pk, responder_pk].concat());
         let hk = Hkdf::<Sha256>::new(Some(&salt), shared);
@@ -88,7 +94,10 @@ pub fn from_shared(shared: &[u8], initiator_pk: &[u8], responder_pk: &[u8]) -> R
         let mut rx = [0u8; 32];
         hk.expand(b"tx", &mut tx).map_err(|e| anyhow::anyhow!(e))?;
         hk.expand(b"rx", &mut rx).map_err(|e| anyhow::anyhow!(e))?;
-        Ok(Self { tx_key: tx, rx_key: rx })
+        Ok(Self {
+            tx_key: tx,
+            rx_key: rx,
+        })
     }
 
     pub fn aead_from_key(key: &[u8; 32]) -> ChaCha20Poly1305 {
