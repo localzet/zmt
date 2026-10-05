@@ -20,6 +20,6 @@ CI tests Rust; Clippy warnings remain visible. Docker publishing is manual with 
 
 Crypto dependencies now use `ed25519-dalek 2.2` and `ring 0.17.14`; unused direct legacy curve25519 dependency was removed. Ed25519 verification is strict. Identity serialization remains seed + public key (64 bytes), with consistency validation. Breaking Rust API: `IdentityKeypair.keypair` is a `SigningKey`; `public()` returns `VerifyingKey`.
 
-## Авторство
+## Attribution
 
-Сопровождающий собственных изменений: **Ivan Zorin (localzet)** — <creator@localzet.com> · https://www.localzet.com. Copyright © 2026 Localzet Group. Исходное авторство и лицензии сторонних компонентов сохраняются. См. [AUTHORS](.github/AUTHORS.md).
+Maintainer of Localzet contributions: **Ivan Zorin (localzet)** — <creator@localzet.com> · https://www.localzet.com. Copyright © 2026 Localzet Group. Original authorship and third-party licenses remain applicable. See [AUTHORS](.github/AUTHORS.md).
